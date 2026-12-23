@@ -358,12 +358,11 @@ input[type=datetime-local],input[type=number]{width:100%;min-width:0;font:17px v
 @media(prefers-reduced-motion:reduce){.lights i{animation:none}}
 .send[hidden]{display:none}
 .hero .top{position:static;padding:18px 24px 14px}
-.pic{overflow:hidden}
-.pic img{transform:translateY(var(--y,0)) scale(var(--z,1.05));will-change:transform}
 </style>
 <style>
 #bgwrap{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
-#bgwrap img{position:absolute;left:0;top:0;width:100%;height:auto;min-height:100%;object-fit:cover;transform:translateY(var(--by,0px));will-change:transform;opacity:1}
+#bgwrap{background:#f7efe4}
+#bgwrap img{position:absolute;left:0;top:0;width:100%;height:auto;transform:translateY(var(--by,0px));will-change:transform}
 #bgwrap::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(251,246,240,.15),rgba(251,246,240,.45))}
 html{background:#f7efe4}body{background:transparent!important}
 main,.card,.frame,.wrap,.container{position:relative;z-index:1}
@@ -537,32 +536,8 @@ main,.card,.frame,.wrap,.container{position:relative;z-index:1}
     thanks.classList.add('show');
   });
 
-  // picture drifts and zooms as the page scrolls
-  const pic = document.getElementById('couple');
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const move = ()=>{
-      const r = pic.parentElement.getBoundingClientRect();
-      // 0 as the picture enters from the bottom, 1 once it has left the top
-      const start = r.top + scrollY;
-      const p = Math.min(1, Math.max(0, scrollY / (start + r.height)));
-      pic.style.setProperty('--z', 1.05 + p*0.25);
-      pic.style.setProperty('--y', p*12 + '%');
-    };
-    addEventListener('scroll', move, {passive:true, capture:true}); move();
-  }
-
-  // photo drifts down the page as you scroll, reaching the RSVP form at the end
-  (function(){
-    const img = document.getElementById('couple');
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const upd = ()=>{
-      const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-      const p = Math.min(1, scrollY / max);
-      const travel = Math.max(0, img.offsetHeight - innerHeight);
-      img.style.setProperty('--by', (-travel*(1-p)*0.9)+'px');
-    };
-    addEventListener('scroll', upd, {passive:true}); addEventListener('resize', upd); upd();
-  })();
+  // photo moves down gently as the page scrolls; no scaling
+  addEventListener('scroll', ()=>{ document.getElementById('couple').style.setProperty('--by', (scrollY*0.35)+'px'); }, {passive:true});
 </script>
 </body>
 </html>
